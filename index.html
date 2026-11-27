@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Méga Quiz - 14 Niveaux</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed, #db2777);
+      color: #1f2937;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f3f4f6;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.55rem;
+      color: #312e81;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .btn-train {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+    }
+
+    /* Écran de bienvenue */
+    .welcome {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .welcome h2 {
+      font-size: 2rem;
+      color: #1e1b4b;
+      margin-bottom: 12px;
+    }
+
+    .welcome p {
+      font-size: 1.05rem;
+      color: #4b5563;
+      max-width: 540px;
+      margin: 0 auto 24px;
+      line-height: 1.5;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 26px;
+      text-align: left;
+    }
+
+    .feature {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 0.92rem;
+      color: #374151;
+    }
+
+    .feature strong {
+      display: block;
+      color: #4f46e5;
+      margin-bottom: 4px;
+    }
+
+    .btn-start {
+      background: linear-gradient(90deg, #4f46e5, #db2777);
+      color: #ffffff;
+      font-size: 1.15rem;
+      padding: 15px 32px;
+      border-radius: 16px;
+    }
+
+    /* Carte des 14 niveaux */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .level-card {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .level-card:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+
+    .level-card.done {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .level-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #4f46e5;
+      background: #e0e7ff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .level-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #111827;
+      margin-top: 6px;
+    }
+
+    .level-score {
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    /* Zone de jeu */
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #db2777);
+      transition: width 0.3s ease;
+    }
+
+    .q-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .q-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+    }
+
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .exp-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .exp-box.correct {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .exp-box.wrong {
+      display: block;
+      background: #fef2f2;
+      color: #7f1d1d;
+      border-left: 4px solid #dc2626;
+    }
+
+    .q-bottom {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 18px;
+    }
+
+    .summary {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .summary-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #4f46e5;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Méga Quiz Culture Générale</h1>
+      <div class="header-btns">
+        <button class="btn-secondary" id="btn-levels" style="display:none;">Niveaux</button>
+        <button class="btn-train" id="btn-train">S'entraîner (<span id="mistake-badge">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- 1. ÉCRAN DE BIENVENUE -->
+    <div id="view-welcome" class="welcome">
+      <span class="badge">14 NIVEAUX • ZONE SANS FAUTES</span>
+      <h2>Bienvenue dans ton Quiz !</h2>
+      <p>
+        Avance à travers 14 niveaux de culture générale. Si tu fais une faute, la question est gardée pour que tu puisses t'entraîner jusqu'à la réussir.
+      </p>
+      <div class="features">
+        <div class="feature">
+          <strong>14 Niveaux</strong>
+          Choisis ton niveau et bats tes records.
+        </div>
+        <div class="feature">
+          <strong>S'entraîner</strong>
+          Refais uniquement les questions où tu t'es trompé.
+        </div>
+        <div class="feature">
+          <strong>Sauvegarde auto</strong>
+          Tes scores restent enregistrés sur ce navigateur.
+        </div>
+      </div>
+      <button class="btn-start" id="btn-start">Commencer le jeu</button>
+    </div>
+
+    <!-- 2. CARTE DES 14 NIVEAUX -->
+    <div id="view-levels" style="display:none;">
+      <h2>Choisis un niveau (Level 1 à Level 14)</h2>
+      <div class="levels-grid" id="levels-grid"></div>
+    </div>
+
+    <!-- 3. ÉCRAN DE QUESTION -->
+    <div id="view-quiz" style="display:none;">
+      <div class="q-top">
+        <span id="q-mode">Level 1</span>
+        <span id="q-count">Question 1 / 5</span>
+        <span id="q-score">Score : 0</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="q-bar"></div>
+      </div>
+      <div class="q-box">
+        <div class="q-text" id="q-text"></div>
+        <div class="opts" id="q-opts"></div>
+        <div class="exp-box" id="q-exp"></div>
+      </div>
+      <div class="q-bottom">
+        <button class="btn-secondary" id="btn-back-levels">Retour aux niveaux</button>
+        <button class="btn-primary" id="btn-next" style="display:none;">Suivant</button>
+      </div>
+    </div>
+
+    <!-- 4. BILAN -->
+    <div id="view-summary" style="display:none;" class="summary">
+      <h2 id="sum-title">Terminé !</h2>
+      <div class="summary-big" id="sum-score">0 / 0</div>
+      <p id="sum-msg" style="margin-bottom:20px; color:#4b5563;"></p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-train" id="sum-train">S'entraîner sur mes fautes</button>
+        <button class="btn-primary" id="sum-levels">Voir les 14 niveaux</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { level: 1, q: "Quelle est la capitale de la France ?", opts: ["Lyon", "Marseille", "Paris", "Nice"], ans: 2, exp: "Paris est la capitale de la France." },
+      { level: 1, q: "Combien y a-t-il de jours dans une semaine ?", opts: ["5", "6", "7", "8"], ans: 2, exp: "Une semaine a 7 jours." },
+      { level: 1, q: "Quel animal miaule ?", opts: ["Le chien", "Le chat", "La vache", "Le coq"], ans: 1, exp: "Le chat miaule." },
+      { level: 1, q: "Quelle couleur obtient-on en mélangeant le bleu et le jaune ?", opts: ["Violet", "Vert", "Orange", "Rose"], ans: 1, exp: "Bleu + jaune = vert." },
+      { level: 1, q: "Combien de côtés a un triangle ?", opts: ["3", "4", "5", "6"], ans: 0, exp: "Un triangle a 3 côtés." },
+
+      { level: 2, q: "Qui a peint la Joconde ?", opts: ["Van Gogh", "Léonard de Vinci", "Picasso", "Monet"], ans: 1, exp: "La Joconde a été peinte par Léonard de Vinci." },
+      { level: 2, q: "Quel est l'océan le plus grand ?", opts: ["Atlantique", "Indien", "Pacifique", "Arctique"], ans: 2, exp: "L'océan Pacifique est le plus grand." },
+      { level: 2, q: "Combien font 12 x 12 ?", opts: ["124", "132", "144", "156"], ans: 2, exp: "12 x 12 = 144." },
+      { level: 2, q: "Quelle planète est surnommée la planète rouge ?", opts: ["Mars", "Vénus", "Jupiter", "Saturne"], ans: 0, exp: "Mars a une couleur rougeâtre." },
+      { level: 2, q: "Quelle est la capitale de l'Italie ?", opts: ["Milan", "Venise", "Rome", "Naples"], ans: 2, exp: "Rome est la capitale de l'Italie." },
+
+      { level: 3, q: "En quelle année a commencé la Première Guerre mondiale ?", opts: ["1912", "1914", "1918", "1939"], ans: 1, exp: "Elle a débuté en 1914." },
+      { level: 3, q: "Quel est le plus haut sommet du monde ?", opts: ["Mont Blanc", "Everest", "Kilimandjaro", "K2"], ans: 1, exp: "L'Everest dépasse 8 840 m." },
+      { level: 3, q: "Quel est le symbole chimique de l'eau ?", opts: ["CO2", "H2O", "O2", "NaCl"], ans: 1, exp: "L'eau a pour formule H2O." },
+      { level: 3, q: "Combien de côtés a un hexagone ?", opts: ["5", "6", "7", "8"], ans: 1, exp: "Un hexagone a 6 côtés." },
+      { level: 3, q: "Quelle est la capitale de l'Espagne ?", opts: ["Barcelone", "Madrid", "Séville", "Valence"], ans: 1, exp: "Madrid est la capitale de l'Espagne." },
+
+      { level: 4, q: "Combien de planètes composent le Système solaire ?", opts: ["7", "8", "9", "10"], ans: 1, exp: "Il y a 8 planètes." },
+      { level: 4, q: "Quel est le plus long fleuve d'Afrique ?", opts: ["Le Nil", "Le Congo", "Le Niger", "Le Zambèze"], ans: 0, exp: "Le Nil est le plus long fleuve d'Afrique." },
+      { level: 4, q: "Qui a écrit 'Le Petit Prince' ?", opts: ["Victor Hugo", "Saint-Exupéry", "Jules Verne", "Molière"], ans: 1, exp: "Antoine de Saint-Exupéry a écrit 'Le Petit Prince'." },
+      { level: 4, q: "À quelle température l'eau bout-elle ?", opts: ["0 °C", "50 °C", "100 °C", "200 °C"], ans: 2, exp: "L'eau bout à 100 °C." },
+      { level: 4, q: "Quelle est la capitale du Maroc ?", opts: ["Casablanca", "Rabat", "Fès", "Marrakech"], ans: 1, exp: "Rabat est la capitale du Maroc." },
+
+      { level: 5, q: "En quelle année l'homme a-t-il marché sur la Lune ?", opts: ["1965", "1969", "1972", "1975"], ans: 1, exp: "C'était en juillet 1969." },
+      { level: 5, q: "Quel organe pompe le sang dans le corps ?", opts: ["Les poumons", "Le cœur", "Le foie", "L'estomac"], ans: 1, exp: "Le cœur fait circuler le sang." },
+      { level: 5, q: "Combien de cases a un échiquier ?", opts: ["48", "64", "80", "100"], ans: 1, exp: "Un échiquier a 64 cases." },
+      { level: 5, q: "Quel est le symbole chimique de l'or ?", opts: ["Ag", "Au", "Fe", "Or"], ans: 1, exp: "Au vient du latin 'aurum'." },
+      { level: 5, q: "Quelle est la capitale du Japon ?", opts: ["Kyoto", "Osaka", "Tokyo", "Hiroshima"], ans: 2, exp: "Tokyo est la capitale du Japon." },
+
+      { level: 6, q: "Quelle est la plus grande planète du Système solaire ?", opts: ["Saturne", "Jupiter", "Uranus", "Neptune"], ans: 1, exp: "Jupiter est la plus grande planète." },
+      { level: 6, q: "Quel est le plus grand pays du monde par superficie ?", opts: ["Canada", "Chine", "Russie", "États-Unis"], ans: 2, exp: "La Russie est le plus vaste pays." },
+      { level: 6, q: "Combien d'os compte un squelette humain adulte moyen ?", opts: ["156", "206", "256", "306"], ans: 1, exp: "Il compte environ 206 os." },
+      { level: 6, q: "En quelle année le mur de Berlin est-il tombé ?", opts: ["1985", "1987", "1989", "1991"], ans: 2, exp: "Il est tombé en 1989." },
+      { level: 6, q: "Quelle est la capitale de l'Égypte ?", opts: ["Alexandrie", "Le Caire", "Louxor", "Gizeh"], ans: 1, exp: "Le Caire est la capitale de l'Égypte." },
+
+      { level: 7, q: "Quel gaz est essentiel à la respiration humaine ?", opts: ["L'azote", "L'oxygène", "L'hélium", "Le néon"], ans: 1, exp: "Nous respirons de l'oxygène." },
+      { level: 7, q: "Quel est le plus grand mammifère marin ?", opts: ["L'orque", "La baleine bleue", "Le cachalot", "Le requin-baleine"], ans: 1, exp: "La baleine bleue est le plus grand animal connu." },
+      { level: 7, q: "Combien font 15 x 8 ?", opts: ["100", "110", "120", "130"], ans: 2, exp: "15 x 8 = 120." },
+      { level: 7, q: "Qui a écrit 'Les Misérables' ?", opts: ["Émile Zola", "Victor Hugo", "Gustave Flaubert", "Balzac"], ans: 1, exp: "Victor Hugo a écrit 'Les Misérables'." },
+      { level: 7, q: "Quelle est la capitale de l'Allemagne ?", opts: ["Munich", "Berlin", "Hambourg", "Francfort"], ans: 1, exp: "Berlin est la capitale de l'Allemagne." },
+
+      { level: 8, q: "Quel est le métal liquide à température ambiante ?", opts: ["Le fer", "Le mercure", "Le cuivre", "Le plomb"], ans: 1, exp: "Le mercure est liquide à température ambiante." },
+      { level: 8, q: "En quelle année s'est terminée la Seconde Guerre mondiale ?", opts: ["1943", "1944", "1945", "1946"], ans: 2, exp: "Elle s'est terminée en 1945." },
+      { level: 8, q: "Combien de degrés mesure un angle droit ?", opts: ["45°", "60°", "90°", "180°"], ans: 2, exp: "Un angle droit mesure 90°." },
+      { level: 8, q: "Quel est le plus grand désert chaud du monde ?", opts: ["Gobi", "Sahara", "Kalahari", "Atacama"], ans: 1, exp: "Le Sahara est le plus grand désert chaud." },
+      { level: 8, q: "Quelle est la capitale de la Grèce ?", opts: ["Sparte", "Athènes", "Thessalonique", "Crète"], ans: 1, exp: "Athènes est la capitale de la Grèce." },
+
+      { level: 9, q: "Qui a découvert la loi de la gravitation universelle ?", opts: ["Galilée", "Isaac Newton", "Einstein", "Copernic"], ans: 1, exp: "Isaac Newton a formulé cette loi." },
+      { level: 9, q: "Quel est le plus grand fleuve d'Amérique du Sud par débit ?", opts: ["L'Orénoque", "L'Amazone", "Le Paraná", "Le São Francisco"], ans: 1, exp: "L'Amazone a le débit le plus puissant." },
+      { level: 9, q: "Combien de secondes y a-t-il dans une heure ?", opts: ["600", "1 800", "3 600", "7 200"], ans: 2, exp: "60 x 60 = 3 600 secondes." },
+      { level: 9, q: "Quel est le nom de notre galaxie ?", opts: ["Andromède", "La Voie lactée", "Pégase", "Orion"], ans: 1, exp: "Nous vivons dans la Voie lactée." },
+      { level: 9, q: "Quelle est la capitale du Canada ?", opts: ["Toronto", "Montréal", "Ottawa", "Vancouver"], ans: 2, exp: "Ottawa est la capitale du Canada." },
+
+      { level: 10, q: "Quel est l'élément chimique de symbole 'Fe' ?", opts: ["Le fluor", "Le fer", "Le francium", "La fermium"], ans: 1, exp: "Fe est le symbole du fer." },
+      { level: 10, q: "Qui a peint 'La Nuit étoilée' ?", opts: ["Vincent van Gogh", "Claude Monet", "Salvador Dalí", "Paul Cézanne"], ans: 0, exp: "C'est une œuvre de Vincent van Gogh." },
+      { level: 10, q: "Combien de côtés a un octogone ?", opts: ["6", "7", "8", "10"], ans: 2, exp: "Un octogone a 8 côtés." },
+      { level: 10, q: "Dans quel pays se trouve le Machu Picchu ?", opts: ["Chili", "Pérou", "Bolivie", "Colombie"], ans: 1, exp: "Le Machu Picchu se trouve au Pérou." },
+      { level: 10, q: "Quelle est la capitale du Brésil ?", opts: ["Rio de Janeiro", "São Paulo", "Brasilia", "Salvador"], ans: 2, exp: "Brasilia est la capitale du Brésil." },
+
+      { level: 11, q: "Quel scientifique a découvert la pénicilline ?", opts: ["Louis Pasteur", "Alexander Fleming", "Marie Curie", "Robert Koch"], ans: 1, exp: "Alexander Fleming l'a découverte en 1928." },
+      { level: 11, q: "Quelle planète est la plus chaude du Système solaire ?", opts: ["Mercure", "Vénus", "Mars", "Jupiter"], ans: 1, exp: "Vénus est la plus chaude à cause de son atmosphère dense." },
+      { level: 11, q: "Combien font 25 x 25 ?", opts: ["525", "600", "625", "650"], ans: 2, exp: "25 x 25 = 625." },
+      { level: 11, q: "Quel est le plus petit pays du monde par superficie ?", opts: ["Monaco", "Saint-Marin", "Le Vatican", "Malte"], ans: 2, exp: "Le Vatican est le plus petit État." },
+      { level: 11, q: "Quelle est la capitale de la Suède ?", opts: ["Oslo", "Stockholm", "Helsinki", "Copenhague"], ans: 1, exp: "Stockholm est la capitale de la Suède." },
+
+      { level: 12, q: "Qui a composé 'Les Quatre Saisons' ?", opts: ["Mozart", "Vivaldi", "Bach", "Beethoven"], ans: 1, exp: "Antonio Vivaldi a composé 'Les Quatre Saisons'." },
+      { level: 12, q: "Quel est le lac le plus profond du monde ?", opts: ["Lac Supérieur", "Lac Baïkal", "Lac Victoria", "Lac Titicaca"], ans: 1, exp: "Le lac Baïkal en Sibérie est le plus profond." },
+      { level: 12, q: "Combien de faces a un cube ?", opts: ["4", "6", "8", "12"], ans: 1, exp: "Un cube a 6 faces." },
+      { level: 12, q: "Quel est le symbole chimique du sodium ?", opts: ["So", "Na", "Sd", "N"], ans: 1, exp: "Na vient du latin 'natrium'." },
+      { level: 12, q: "Quelle est la capitale de l'Australie ?", opts: ["Sydney", "Melbourne", "Canberra", "Perth"], ans: 2, exp: "Canberra est la capitale de l'Australie." },
+
+      { level: 13, q: "En quelle année a eu lieu la prise de la Bastille ?", opts: ["1776", "1789", "1799", "1815"], ans: 1, exp: "C'était le 14 juillet 1789." },
+      { level: 13, q: "Quel est l'élément chimique le plus abondant dans l'Univers ?", opts: ["L'hélium", "L'hydrogène", "L'oxygène", "Le carbone"], ans: 1, exp: "L'hydrogène est le plus abondant." },
+      { level: 13, q: "Qui a écrit 'Roméo et Juliette' ?", opts: ["Molière", "William Shakespeare", "Victor Hugo", "Dante"], ans: 1, exp: "William Shakespeare a écrit cette pièce." },
+      { level: 13, q: "Combien font 18 au carré ?", opts: ["284", "304", "324", "344"], ans: 2, exp: "18 x 18 = 324." },
+      { level: 13, q: "Quelle est la capitale de la Norvège ?", opts: ["Oslo", "Bergen", "Trondheim", "Stavanger"], ans: 0, exp: "Oslo est la capitale de la Norvège." },
+
+      { level: 14, q: "Quel mathématicien a démontré l'infinité des nombres premiers ?", opts: ["Pythagore", "Euclide", "Archimède", "Thalès"], ans: 1, exp: "Euclide a démontré ce résultat dans l'Antiquité." },
+      { level: 14, q: "Quel est le nom du supercontinent ancien qui regroupait les terres ?", opts: ["La Pangée", "L'Atlantide", "La Laurasia", "Le Gondwana"], ans: 0, exp: "On l'appelle la Pangée." },
+      { level: 14, q: "Quel est le plus grand satellite naturel du Système solaire ?", opts: ["Titan", "Ganymède", "Europe", "La Lune"], ans: 1, exp: "Ganymède (lune de Jupiter) est le plus grand." },
+      { level: 14, q: "Qui a peint 'Guernica' ?", opts: ["Salvador Dalí", "Pablo Picasso", "Joan Miró", "Francisco Goya"], ans: 1, exp: "Pablo Picasso a peint 'Guernica' en 1937." },
+      { level: 14, q: "Quelle est la capitale de l'Islande ?", opts: ["Reykjavik", "Oslo", "Dublin", "Helsinki"], ans: 0, exp: "Reykjavik est la capitale de l'Islande." }
+    ];
+
+    QUESTIONS.forEach((item, idx) => { item.id = idx; });
+
+    const STORE_KEY = "mon_quiz_14_niveaux_v1";
+    const state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || {
+      mistakeIds: [],
+      bestScores: {}
+    };
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    let currentList = [];
+    let idx = 0;
+    let score = 0;
+    let mode = "level";
+    let currentLevel = 1;
+    let locked = false;
+
+    const viewWelcome = document.getElementById("view-welcome");
+    const viewLevels = document.getElementById("view-levels");
+    const viewQuiz = document.getElementById("view-quiz");
+    const viewSummary = document.getElementById("view-summary");
+
+    const btnStart = document.getElementById("btn-start");
+    const btnLevels = document.getElementById("btn-levels");
+    const btnTrain = document.getElementById("btn-train");
+    const btnBackLevels = document.getElementById("btn-back-levels");
+    const btnNext = document.getElementById("btn-next");
+    const mistakeBadge = document.getElementById("mistake-badge");
+    const levelsGrid = document.getElementById("levels-grid");
+
+    const qMode = document.getElementById("q-mode");
+    const qCount = document.getElementById("q-count");
+    const qScore = document.getElementById("q-score");
+    const qBar = document.getElementById("q-bar");
+    const qText = document.getElementById("q-text");
+    const qOpts = document.getElementById("q-opts");
+    const qExp = document.getElementById("q-exp");
+
+    const sumTitle = document.getElementById("sum-title");
+    const sumScore = document.getElementById("sum-score");
+    const sumMsg = document.getElementById("sum-msg");
+    const sumTrain = document.getElementById("sum-train");
+    const sumLevels = document.getElementById("sum-levels");
+
+    function updateBadge() {
+      mistakeBadge.textContent = state.mistakeIds.length;
+      btnTrain.disabled = state.mistakeIds.length === 0;
+    }
+
+    function show(name) {
+      viewWelcome.style.display = name === "welcome" ? "block" : "none";
+      viewLevels.style.display = name === "levels" ? "block" : "none";
+      viewQuiz.style.display = name === "quiz" ? "block" : "none";
+      viewSummary.style.display = name === "summary" ? "block" : "none";
+      btnLevels.style.display = (name === "quiz" || name === "summary") ? "inline-block" : "none";
+    }
+
+    function buildLevels() {
+      updateBadge();
+      levelsGrid.innerHTML = "";
+      for (let l = 1; l <= 14; l++) {
+        const qs = QUESTIONS.filter(x => x.level === l);
+        const best = state.bestScores[l] || 0;
+        const done = qs.length > 0 && best === qs.length;
+
+        const card = document.createElement("button");
+        card.className = "level-card" + (done ? " done" : "");
+        card.innerHTML = `
+          <div>
+            <span class="level-num">Level ${l}</span>
+            <div class="level-title">Niveau ${l}</div>
+          </div>
+          <div class="level-score">${qs.length} questions • Record : <strong>${best}/${qs.length}</strong> ${done ? "⭐" : ""}</div>
+        `;
+        card.addEventListener("click", () => startLevel(l));
+        levelsGrid.appendChild(card);
+      }
+    }
+
+    function startLevel(l) {
+      currentList = QUESTIONS.filter(x => x.level === l);
+      mode = "level";
+      currentLevel = l;
+      idx = 0;
+      score = 0;
+      qMode.textContent = "Level " + l;
+      show("quiz");
+      renderQuestion();
+    }
+
+    function startTrain() {
+      if (state.mistakeIds.length === 0) return;
+      currentList = QUESTIONS.filter(x => state.mistakeIds.includes(x.id));
+      mode = "train";
+      idx = 0;
+      score = 0;
+      qMode.textContent = "S'entraîner (Fautes)";
+      show("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      qExp.className = "exp-box";
+      qExp.textContent = "";
+      btnNext.style.display = "none";
+
+      const item = currentList[idx];
+      qCount.textContent = `Question ${idx + 1} / ${currentList.length}`;
+      qScore.textContent = `Score : ${score}`;
+      qBar.style.width = `${(idx / currentList.length) * 100}%`;
+      qText.textContent = item.q;
+      qOpts.innerHTML = "";
+
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.addEventListener("click", () => choose(i, b));
+        qOpts.appendChild(b);
+      });
+    }
+
+    function choose(i, clicked) {
+      if (locked) return;
+      locked = true;
+
+      const item = currentList[idx];
+      const all = qOpts.querySelectorAll(".opt-btn");
+      all.forEach((b, k) => {
+        b.disabled = true;
+        if (k === item.ans) b.classList.add("correct");
+      });
+
+      if (i === item.ans) {
+        score++;
+        qScore.textContent = `Score : ${score}`;
+        state.mistakeIds = state.mistakeIds.filter(id => id !== item.id);
+        qExp.textContent = "Bravo ! " + item.exp;
+        qExp.classList.add("correct");
+      } else {
+        clicked.classList.add("wrong");
+        if (!state.mistakeIds.includes(item.id)) {
+          state.mistakeIds.push(item.id);
+        }
+        qExp.textContent = `Ajouté à l'entraînement ! Réponse : ${item.opts[item.ans]}. ${item.exp}`;
+        qExp.classList.add("wrong");
+      }
+
+      saveState();
+      updateBadge();
+      btnNext.textContent = idx === currentList.length - 1 ? "Voir le résultat" : "Suivant";
+      btnNext.style.display = "inline-block";
+    }
+
+    function finish() {
+      qBar.style.width = "100%";
+      show("summary");
+
+      if (mode === "level") {
+        const prev = state.bestScores[currentLevel] || 0;
+        if (score > prev) {
+          state.bestScores[currentLevel] = score;
+          saveState();
+        }
+        sumTitle.textContent = `Level ${currentLevel} terminé !`;
+        sumScore.textContent = `${score} / ${currentList.length}`;
+        sumMsg.textContent = score === currentList.length
+          ? "Parfait ! Aucune faute !"
+          : "Tes fautes sont prêtes dans la zone S'entraîner.";
+      } else {
+        sumTitle.textContent = "Entraînement terminé !";
+        sumScore.textContent = `${score} / ${currentList.length}`;
+        sumMsg.textContent = state.mistakeIds.length === 0
+          ? "Super ! Tu as corrigé toutes tes fautes !"
+          : `Il te reste ${state.mistakeIds.length} question(s) à revoir.`;
+      }
+
+      sumTrain.style.display = state.mistakeIds.length > 0 ? "inline-block" : "none";
+      buildLevels();
+    }
+
+    btnStart.addEventListener("click", () => {
+      buildLevels();
+      show("levels");
+    });
+
+    btnLevels.addEventListener("click", () => {
+      buildLevels();
+      show("levels");
+    });
+
+    btnBackLevels.addEventListener("click", () => {
+      buildLevels();
+      show("levels");
+    });
+
+    btnTrain.addEventListener("click", startTrain);
+    sumTrain.addEventListener("click", startTrain);
+    sumLevels.addEventListener("click", () => {
+      buildLevels();
+      show("levels");
+    });
+
+    btnNext.addEventListener("click", () => {
+      idx++;
+      if (idx < currentList.length) renderQuestion();
+      else finish();
+    });
+
+    updateBadge();
+    show("welcome");
+  </script>
+</body>
+</html>
